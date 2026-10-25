@@ -1,0 +1,459 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String            @id @default(cuid())
+  email            String            @unique
+  passwordHash     String
+  name             String
+  phone            String?
+  avatarUrl        String?
+  role             String            @default("ATTENDEE") // ATTENDEE, ORGANIZER, ADMIN
+  isEmailVerified  Boolean           @default(false)
+  isSuspended      Boolean           @default(false)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  sessions         Session[]
+  organizerMembers OrganizerMember[]
+  ownedOrganizers  OrganizerProfile[]
+  orders           Order[]
+  savedEvents      SavedEvent[]
+  follows          OrganizerFollow[]
+  auditLogs        AuditLog[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  userAgent String?
+  ipAddress String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+}
+
+model OrganizerProfile {
+  id           String            @id @default(cuid())
+  ownerId      String
+  name         String
+  slug         String            @unique
+  description  String?
+  logoUrl      String?
+  bannerUrl    String?
+  website      String?
+  supportEmail String?
+  supportPhone String?
+  isVerified   Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  owner        User              @relation(fields: [ownerId], references: [id])
+  members      OrganizerMember[]
+  events       Event[]
+  followers    OrganizerFollow[]
+  promoCodes   PromoCode[]
+  payouts      PayoutRecord[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model OrganizerMember {
+  id          String           @id @default(cuid())
+  organizerId String
+  userId      String
+  role        String           @default("STAFF") // OWNER, ADMIN, STAFF, CHECKIN_AGENT
+  createdAt   DateTime         @default(now())
+
+  organizer   OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizerId, userId])
+  @@index([organizerId])
+  @@index([userId])
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  icon        String?
+  imageUrl    String?
+
+  events      Event[]
+
+  @@index([slug])
+}
+
+model Venue {
+  id          String           @id @default(cuid())
+  name        String
+  address     String
+  city        String
+  state       String?
+  postalCode  String?
+  country     String           @default("India")
+  latitude    Float?
+  longitude   Float?
+  capacity    Int?
+
+  events      Event[]
+  sections    SeatingSection[]
+
+  @@index([city])
+}
+
+model SeatingSection {
+  id        String   @id @default(cuid())
+  venueId   String
+  name      String
+  capacity  Int
+  basePrice Float    @default(0)
+
+  venue     Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  seats     Seat[]
+
+  @@index([venueId])
+}
+
+model Seat {
+  id              String         @id @default(cuid())
+  sectionId       String
+  row             String
+  seatNumber      String
+  status          String         @default("AVAILABLE") // AVAILABLE, HOLD, RESERVED, BLOCKED
+  priceMultiplier Float          @default(1.0)
+
+  section         SeatingSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  tickets         Ticket[]
+
+  @@unique([sectionId, row, seatNumber])
+  @@index([sectionId])
+}
+
+model Event {
+  id                    String                 @id @default(cuid())
+  organizerId           String
+  categoryId            String
+  venueId               String?
+  title                 String
+  slug                  String                 @unique
+  shortDescription      String?
+  description           String
+  categoryName          String
+  format                String                 @default("IN_PERSON") // IN_PERSON, ONLINE, HYBRID
+  status                String                 @default("DRAFT") // DRAFT, PUBLISHED, CANCELLED, COMPLETED, ARCHIVED
+  isFeatured            Boolean                @default(false)
+  city                  String
+  venueName             String?
+  venueAddress          String?
+  onlineUrl             String?
+  startAt               DateTime
+  endAt                 DateTime
+  timezone              String                 @default("Asia/Kolkata")
+  coverImage            String
+  galleryImages         String                 @default("[]") // JSON stringified array of URLs
+  agenda                String?
+  faqs                  String                 @default("[]") // JSON stringified array of FAQs
+  policies              String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+
+  organizer             OrganizerProfile       @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  category              Category               @relation(fields: [categoryId], references: [id])
+  venue                 Venue?                 @relation(fields: [venueId], references: [id])
+  ticketTypes           TicketType[]
+  orders                Order[]
+  tickets               Ticket[]
+  savedBy               SavedEvent[]
+  promoCodes            PromoCode[]
+  trackingLinks         TrackingLink[]
+  registrationQuestions RegistrationQuestion[]
+
+  @@index([city, status, startAt])
+  @@index([organizerId])
+  @@index([categoryId])
+  @@index([slug])
+}
+
+model TicketType {
+  id              String      @id @default(cuid())
+  eventId         String
+  name            String
+  description     String?
+  category        String      @default("PAID") // FREE, PAID, VIP, EARLY_BIRD, GROUP, DONATION
+  price           Float       @default(0)
+  currency        String      @default("INR")
+  capacity        Int
+  soldCount       Int         @default(0)
+  minPerOrder     Int         @default(1)
+  maxPerOrder     Int         @default(10)
+  salesStartAt    DateTime?
+  salesEndAt      DateTime?
+  requiresSeating Boolean     @default(false)
+
+  event           Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  orderItems      OrderItem[]
+  tickets         Ticket[]
+
+  @@index([eventId])
+}
+
+model PromoCode {
+  id            String           @id @default(cuid())
+  organizerId   String
+  eventId       String?
+  code          String
+  discountType  String           @default("PERCENTAGE") // PERCENTAGE, FIXED_AMOUNT
+  discountValue Float
+  maxUses       Int?
+  usedCount     Int              @default(0)
+  expiresAt     DateTime?
+  isActive      Boolean          @default(true)
+  createdAt     DateTime         @default(now())
+
+  organizer     OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+  event         Event?           @relation(fields: [eventId], references: [id])
+  orders        Order[]
+
+  @@unique([organizerId, code])
+  @@index([organizerId])
+  @@index([eventId])
+}
+
+model Order {
+  id                  String               @id @default(cuid())
+  orderNumber         String               @unique
+  userId              String?
+  eventId             String
+  promoCodeId         String?
+  status              String               @default("PENDING") // PENDING, COMPLETED, CANCELLED, REFUNDED
+  currency            String               @default("INR")
+  subtotal            Float
+  discountAmount      Float                @default(0)
+  feeAmount           Float                @default(0)
+  taxAmount           Float                @default(0)
+  totalAmount         Float
+  attendeeFirstName   String
+  attendeeLastName    String
+  attendeeEmail       String
+  attendeePhone       String?
+  idempotencyKey      String?              @unique
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  user                User?                @relation(fields: [userId], references: [id])
+  event               Event                @relation(fields: [eventId], references: [id])
+  promoCode           PromoCode?           @relation(fields: [promoCodeId], references: [id])
+  items               OrderItem[]
+  tickets             Ticket[]
+  payment             Payment?
+  registrationAnswers RegistrationAnswer[]
+
+  @@index([userId])
+  @@index([eventId])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id           String     @id @default(cuid())
+  orderId      String
+  ticketTypeId String
+  quantity     Int
+  unitPrice    Float
+  subtotal     Float
+
+  order        Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+
+  @@index([orderId])
+  @@index([ticketTypeId])
+}
+
+model Ticket {
+  id            String    @id @default(cuid())
+  ticketNumber  String    @unique
+  orderId       String
+  eventId       String
+  ticketTypeId  String
+  seatId        String?
+  attendeeName  String
+  attendeeEmail String
+  qrCodeData    String
+  status        String    @default("VALID") // VALID, CHECKED_IN, CANCELLED, REFUNDED
+  checkedInAt   DateTime?
+  checkedInBy   String?
+  createdAt     DateTime  @default(now())
+
+  order         Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  event         Event      @relation(fields: [eventId], references: [id])
+  ticketType    TicketType @relation(fields: [ticketTypeId], references: [id])
+  seat          Seat?      @relation(fields: [seatId], references: [id])
+  checkIns      CheckIn[]
+
+  @@index([orderId])
+  @@index([eventId])
+  @@index([ticketNumber])
+}
+
+model CheckIn {
+  id            String   @id @default(cuid())
+  ticketId      String
+  scannerUserId String?
+  deviceInfo    String?
+  scannedAt     DateTime @default(now())
+
+  ticket        Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model Payment {
+  id                 String   @id @default(cuid())
+  orderId            String   @unique
+  provider           String   @default("MOCK_RAZORPAY")
+  providerPaymentId  String?
+  providerOrderId    String?
+  providerSignature  String?
+  amount             Float
+  currency           String   @default("INR")
+  status             String   @default("PENDING") // PENDING, PAID, FAILED, REFUNDED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  order              Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  refunds            Refund[]
+
+  @@index([orderId])
+}
+
+model Refund {
+  id        String   @id @default(cuid())
+  paymentId String
+  amount    Float
+  reason    String?
+  status    String   @default("COMPLETED")
+  createdAt DateTime @default(now())
+
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+
+  @@index([paymentId])
+}
+
+model PayoutRecord {
+  id                 String           @id @default(cuid())
+  organizerId        String
+  amount             Float
+  currency           String           @default("INR")
+  status             String           @default("PROCESSING") // PROCESSING, PAID, FAILED
+  payoutPeriodStart  DateTime
+  payoutPeriodEnd    DateTime
+  paidAt             DateTime?
+  createdAt          DateTime         @default(now())
+
+  organizer          OrganizerProfile @relation(fields: [organizerId], references: [id])
+
+  @@index([organizerId])
+}
+
+model SavedEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+}
+
+model OrganizerFollow {
+  id          String           @id @default(cuid())
+  userId      String
+  organizerId String
+  createdAt   DateTime         @default(now())
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organizer   OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizerId])
+  @@index([userId])
+  @@index([organizerId])
+}
+
+model RegistrationQuestion {
+  id         String               @id @default(cuid())
+  eventId    String
+  prompt     String
+  type       String               @default("TEXT") // TEXT, SELECT, CHECKBOX
+  options    String?              // JSON stringified array of options
+  isRequired Boolean              @default(false)
+
+  event      Event                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  answers    RegistrationAnswer[]
+
+  @@index([eventId])
+}
+
+model RegistrationAnswer {
+  id         String               @id @default(cuid())
+  orderId    String
+  questionId String
+  answer     String
+
+  order      Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  question   RegistrationQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([questionId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  resource   String
+  resourceId String?
+  details    String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user       User?    @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+}
+
+model TrackingLink {
+  id           String   @id @default(cuid())
+  eventId      String
+  campaignName String
+  code         String   @unique
+  clicks       Int      @default(0)
+  ordersCount  Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  event        Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+  @@index([code])
+}

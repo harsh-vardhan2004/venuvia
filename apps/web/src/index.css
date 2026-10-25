@@ -1,1 +1,42 @@
-@import './App.css';
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'DM Sans', 'Inter', -apple-system, sans-serif;
+  color: #141416;
+  background-color: #FAF9F6;
+  --brand-orange: #FF5A1F;
+  --brand-orange-hover: #F0480C;
+  --surface-warm: #FAF9F6;
+  --heading-font: 'Space Grotesk', sans-serif;
+}
+
+body {
+  margin: 0;
+  background-color: #FAF9F6;
+  color: #141416;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .brand-font {
+  font-family: var(--heading-font);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F0EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #D1D0CA;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #B0AFA9;
+}

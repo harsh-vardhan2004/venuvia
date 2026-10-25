@@ -1,0 +1,40 @@
+{
+  "name": "venuvia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Venuvia - Full-stack Eventbrite-style event marketplace with interactive 3D, ticketing, and organizer management",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build": "npm run build --workspaces",
+    "build:shared": "npm run build -w packages/shared",
+    "build:api": "npm run build -w apps/api",
+    "build:web": "npm run build -w apps/web",
+    "test": "npm run test --workspaces",
+    "test:api": "npm run test -w apps/api",
+    "test:web": "npm run test -w apps/web",
+    "db:generate": "npm run db:generate -w apps/api",
+    "db:migrate": "npm run db:migrate -w apps/api",
+    "db:seed": "npm run db:seed -w apps/api",
+    "db:reset": "npm run db:reset -w apps/api",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "keywords": [
+    "events",
+    "ticketing",
+    "marketplace",
+    "eventbrite",
+    "threejs",
+    "react",
+    "express",
+    "prisma",
+    "typescript"
+  ],
+  "author": "Harsh Vardhan Singh",
+  "license": "MIT"
+}
