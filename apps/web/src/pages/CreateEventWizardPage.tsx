@@ -19,12 +19,51 @@ import {
 } from 'lucide-react'
 
 export const CreateEventWizardPage: React.FC = () => {
-  const { user } = useAuth()
+  const { user, loginAsDemo } = useAuth()
   const navigate = useNavigate()
 
   const [step, setStep] = useState(1)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const isOrganizer = user?.role === 'ORGANIZER' || user?.role === 'ADMIN'
+
+  const fillSampleData = () => {
+    setTitle('Bengaluru AI & Web3 Innovators Summit 2026')
+    setCategory('Technology')
+    setFormat(EventFormat.IN_PERSON)
+    setCity('Bengaluru')
+    const start = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+    const end = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 + 6 * 60 * 60 * 1000)
+    setStartAt(start.toISOString().slice(0, 16))
+    setEndAt(end.toISOString().slice(0, 16))
+    setVenueName('The Lalit Ashok, Grand Ballroom')
+    setVenueAddress('Kumara Krupa High Grounds, Bengaluru, Karnataka 560001')
+    setShortDescription('South Asia’s premier gathering of AI founders, builders, and venture capitalists.')
+    setDescription('Join 500+ elite engineers, researchers, and founders for deep-dive technical keynotes, hands-on agentic workflows, venture pitch rounds, and an evening networking reception with rooftop catering.')
+    setCoverImage('https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=1200&auto=format&fit=crop&q=80')
+    setPolicies('Cancellations with full refund allowed up to 48 hours prior to the event.')
+    setTicketTypes([
+      {
+        name: 'Early Bird Pass',
+        description: 'Full conference access + attendee networking lounge',
+        category: TicketTypeCategory.PAID,
+        price: 999,
+        capacity: 150,
+        minPerOrder: 1,
+        maxPerOrder: 4
+      },
+      {
+        name: 'VIP Founder & Investor Pass',
+        description: 'Keynotes, VIP lounge networking, private dinner & reserved seating',
+        category: TicketTypeCategory.VIP,
+        price: 2999,
+        capacity: 50,
+        minPerOrder: 1,
+        maxPerOrder: 2
+      }
+    ])
+  }
 
   // Step 1: Basics
   const [title, setTitle] = useState('')
@@ -163,6 +202,45 @@ export const CreateEventWizardPage: React.FC = () => {
           </div>
         </div>
 
+        {/* Organizer Account Status Notice */}
+        {!isOrganizer ? (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-in">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-xl bg-amber-200 text-amber-900 font-bold flex items-center justify-center text-xs">
+                PRO
+              </span>
+              <div>
+                <p className="text-xs font-bold text-amber-900">Organizer account recommended</p>
+                <p className="text-[11px] text-amber-700">
+                  {user
+                    ? `You are signed in as ${user.name} (${user.role}). Publishing events requires an Organizer account.`
+                    : 'Sign in with an Organizer profile to publish and manage ticketing.'}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => loginAsDemo('organizer')}
+              className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>1-Click Organizer Demo</span>
+            </button>
+          </div>
+        ) : (
+          <div className="mb-6 px-4 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs text-emerald-800 animate-fade-in">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span className="font-semibold">
+                Signed in as <strong>{user?.name}</strong> ({user?.organizationName || 'Verified Organizer'})
+              </span>
+            </div>
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
+              Ready to Publish
+            </span>
+          </div>
+        )}
+
         {error && (
           <div className="mb-6 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
             {error}
@@ -173,7 +251,17 @@ export const CreateEventWizardPage: React.FC = () => {
           {/* Step 1: Basics */}
           {step === 1 && (
             <div className="space-y-6">
-              <h3 className="text-lg font-bold text-ink-900 brand-font">1. Basic Information</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-ink-900 brand-font">1. Basic Information</h3>
+                <button
+                  type="button"
+                  onClick={fillSampleData}
+                  className="px-3 py-1.5 rounded-xl bg-surface-100 hover:bg-brand-50 hover:text-brand-600 text-ink-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                  <span>Fill Sample Event</span>
+                </button>
+              </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-700 mb-1.5">
