@@ -51,7 +51,7 @@ export const AuthModal: React.FC = () => {
 
   const googleClientId =
     import.meta.env.VITE_GOOGLE_CLIENT_ID ||
-    '458677927402-lhgce2nkse5je6b2n4q7d1surepn4cfa.apps.googleusercontent.com'
+    '458677927402-lhgoe2nkse5je6b2h4q7d1surepn4dfa.apps.googleusercontent.com'
 
   const parseJwt = (token: string) => {
     try {
