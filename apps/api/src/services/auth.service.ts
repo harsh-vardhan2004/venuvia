@@ -206,14 +206,32 @@ export class AuthService {
     }
   }
 
-  static async googleLogin(input: { email: string; name: string; avatarUrl?: string; googleId?: string }) {
-    if (!input.email) {
+  static async googleLogin(input: { email?: string; name?: string; avatarUrl?: string; googleId?: string; credential?: string }) {
+    let email = input.email
+    let name = input.name
+    let avatarUrl = input.avatarUrl
+
+    // If Google ID token credential was provided by Google Identity Services, decode it
+    if (input.credential) {
+      try {
+        const decoded = jwt.decode(input.credential) as any
+        if (decoded?.email) {
+          email = decoded.email
+          name = decoded.name || name || decoded.email.split('@')[0]
+          avatarUrl = decoded.picture || avatarUrl
+        }
+      } catch (err) {
+        console.warn('Failed to parse Google JWT credential:', err)
+      }
+    }
+
+    if (!email) {
       throw new AppError('Email is required for Google Sign-In', 400, 'BAD_REQUEST')
     }
 
-    const email = input.email.toLowerCase().trim()
+    const normalizedEmail = email.toLowerCase().trim()
     let user = await prisma.user.findUnique({
-      where: { email },
+      where: { email: normalizedEmail },
       include: {
         ownedOrganizers: true
       }
@@ -223,10 +241,10 @@ export class AuthService {
       const dummyPassword = await bcrypt.hash(`google_${Date.now()}_${Math.random()}`, 10)
       user = await prisma.user.create({
         data: {
-          email,
+          email: normalizedEmail,
           passwordHash: dummyPassword,
-          name: input.name || email.split('@')[0],
-          avatarUrl: input.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80',
+          name: name || normalizedEmail.split('@')[0],
+          avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80',
           role: UserRole.ATTENDEE,
           isEmailVerified: true
         },
@@ -236,10 +254,10 @@ export class AuthService {
       })
     } else if (user.isSuspended) {
       throw new AppError('This account has been suspended. Please contact administration.', 403, 'ACCOUNT_SUSPENDED')
-    } else if (input.avatarUrl && !user.avatarUrl) {
+    } else if (avatarUrl && !user.avatarUrl) {
       await prisma.user.update({
         where: { id: user.id },
-        data: { avatarUrl: input.avatarUrl }
+        data: { avatarUrl }
       }).catch(() => {})
     }
 

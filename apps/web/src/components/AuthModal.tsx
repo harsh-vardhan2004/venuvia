@@ -47,6 +47,69 @@ export const AuthModal: React.FC = () => {
   const [customGoogleEmail, setCustomGoogleEmail] = useState('')
   const [customGoogleName, setCustomGoogleName] = useState('')
   const [isEnteringCustomGoogle, setIsEnteringCustomGoogle] = useState(false)
+  const googleButtonRef = React.useRef<HTMLDivElement>(null)
+
+  const googleClientId =
+    import.meta.env.VITE_GOOGLE_CLIENT_ID ||
+    '458677927402-lhgce2nkse5je6b2n4q7d1surepn4cfa.apps.googleusercontent.com'
+
+  const parseJwt = (token: string) => {
+    try {
+      const base64Url = token.split('.')[1]
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split('')
+          .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      )
+      return JSON.parse(jsonPayload)
+    } catch {
+      return null
+    }
+  }
+
+  React.useEffect(() => {
+    if (!isAuthModalOpen) return
+
+    const initGoogle = () => {
+      const google = (window as any).google
+      if (google?.accounts?.id) {
+        try {
+          google.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: async (response: any) => {
+              if (response.credential) {
+                const payload = parseJwt(response.credential)
+                await handleGoogleSelect({
+                  email: payload?.email || '',
+                  name: payload?.name || '',
+                  avatarUrl: payload?.picture || '',
+                  credential: response.credential
+                })
+              }
+            },
+            auto_select: false
+          })
+
+          if (googleButtonRef.current) {
+            google.accounts.id.renderButton(googleButtonRef.current, {
+              theme: 'outline',
+              size: 'large',
+              width: 380,
+              text: 'continue_with',
+              shape: 'pill'
+            })
+          }
+        } catch (e) {
+          console.warn('Google Identity initialization failed:', e)
+        }
+      }
+    }
+
+    const timer = setTimeout(initGoogle, 250)
+    return () => clearTimeout(timer)
+  }, [isAuthModalOpen, showGooglePicker])
 
   if (!isAuthModalOpen) return null
 
@@ -79,7 +142,7 @@ export const AuthModal: React.FC = () => {
     }
   }
 
-  const handleGoogleSelect = async (account: { email: string; name: string; avatarUrl?: string }) => {
+  const handleGoogleSelect = async (account: { email: string; name: string; avatarUrl?: string; credential?: string }) => {
     setError(null)
     setIsSubmitting(true)
     try {
@@ -311,16 +374,21 @@ export const AuthModal: React.FC = () => {
             </div>
           ) : (
             <>
-              {/* Prominent Google Sign-in Button */}
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={() => { setShowGooglePicker(true); setError(null) }}
-                className="w-full py-2.5 px-4 mb-4 rounded-xl border border-surface-300 hover:border-surface-400 bg-white hover:bg-surface-50 text-ink-800 text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2.5 disabled:opacity-50"
-              >
-                <GoogleIcon />
-                <span>{authModalMode === 'login' ? 'Sign in with Google' : 'Sign up with Google'}</span>
-              </button>
+              {/* Official Google Identity Services Button */}
+              <div className="w-full mb-3 flex flex-col items-center">
+                <div ref={googleButtonRef} className="w-full flex justify-center min-h-[44px]"></div>
+                
+                {/* Fallback button if user wants manual selection */}
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => { setShowGooglePicker(true); setError(null) }}
+                  className="mt-1 text-[11px] text-ink-500 hover:text-brand-600 transition-colors flex items-center gap-1.5 font-medium py-1"
+                >
+                  <GoogleIcon />
+                  <span>Choose Google Account manually</span>
+                </button>
+              </div>
 
               {/* Divider */}
               <div className="relative my-3">

@@ -48,7 +48,7 @@ export const authApi = {
     const res = await api.post('/auth/login', data)
     return res.data
   },
-  async loginWithGoogle(data: { email: string; name: string; avatarUrl?: string; googleId?: string }) {
+  async loginWithGoogle(data: { email: string; name: string; avatarUrl?: string; googleId?: string; credential?: string }) {
     const res = await api.post('/auth/google', data)
     return res.data
   },
