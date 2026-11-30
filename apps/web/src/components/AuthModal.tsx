@@ -78,6 +78,7 @@ export const AuthModal: React.FC = () => {
         try {
           google.accounts.id.initialize({
             client_id: googleClientId,
+            ux_mode: 'popup',
             callback: async (response: any) => {
               if (response.credential) {
                 const payload = parseJwt(response.credential)
