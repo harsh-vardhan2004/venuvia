@@ -46,6 +46,7 @@ export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false)
   const [selectedCity, setSelectedCity] = useState('All cities')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const handleCityChange = (city: string) => {
     setSelectedCity(city)
@@ -60,21 +61,21 @@ export const Navbar: React.FC = () => {
   const isAdmin = user?.role === 'ADMIN'
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-surface-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-surface-200 shadow-2xs">
+      <div className="max-w-[1536px] w-full mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4 lg:gap-8">
         {/* Brand & City Dropdown */}
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2 group" aria-label="Venuvia Home">
-            <span className="w-9 h-9 rounded-xl bg-brand-500 text-white font-bold flex items-center justify-center text-base shadow-sm group-hover:bg-brand-600 transition-colors">
+        <div className="flex items-center gap-5 shrink-0">
+          <Link to="/" className="flex items-center gap-2.5 group" aria-label="Venuvia Home">
+            <span className="w-10 h-10 rounded-xl bg-brand-500 text-white font-extrabold flex items-center justify-center text-lg shadow-sm group-hover:bg-brand-600 transition-colors">
               v.
             </span>
-            <span className="font-bold text-2xl tracking-tight text-ink-900 brand-font">
+            <span className="font-extrabold text-2xl tracking-tight text-ink-900 brand-font">
               Venuvia
             </span>
           </Link>
 
           {/* Quick City Selector */}
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-100 border border-surface-200 text-xs font-semibold text-ink-700 hover:border-surface-300 transition-colors">
+          <div className="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-100 border border-surface-200 text-xs font-semibold text-ink-700 hover:border-surface-300 transition-colors shadow-2xs">
             <MapPin className="w-3.5 h-3.5 text-brand-500" />
             <select
               value={selectedCity}
@@ -90,11 +91,33 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
+        {/* Center Search Bar */}
+        <div className="hidden md:flex flex-1 max-w-lg mx-2 lg:mx-4">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (searchQuery.trim()) {
+                navigate(`/events?q=${encodeURIComponent(searchQuery.trim())}`)
+              }
+            }}
+            className="w-full relative"
+          >
+            <Search className="w-4 h-4 text-ink-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              placeholder="Search concerts, festivals, conferences..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-surface-200 bg-surface-50 hover:bg-white focus:bg-white text-xs sm:text-sm text-ink-800 placeholder-ink-400 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 transition-all shadow-2xs"
+            />
+          </form>
+        </div>
+
         {/* Center Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-ink-700">
+        <nav className="hidden lg:flex items-center gap-8 text-sm font-semibold text-ink-700 shrink-0">
           <Link
             to="/events"
-            className={`relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+            className={`relative py-1.5 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
               location.pathname === '/events'
                 ? 'text-brand-600 font-bold after:w-full'
                 : 'after:w-0 hover:after:w-full'
@@ -105,7 +128,7 @@ export const Navbar: React.FC = () => {
 
           <Link
             to="/organizer/events/new"
-            className={`group flex items-center gap-1.5 relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+            className={`group flex items-center gap-1.5 relative py-1.5 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
               location.pathname.startsWith('/organizer/events/new')
                 ? 'text-brand-600 font-bold after:w-full'
                 : 'after:w-0 hover:after:w-full'
@@ -117,7 +140,7 @@ export const Navbar: React.FC = () => {
 
           <Link
             to="/account"
-            className={`relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+            className={`relative py-1.5 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
               location.pathname === '/account'
                 ? 'text-brand-600 font-bold after:w-full'
                 : 'after:w-0 hover:after:w-full'
@@ -128,19 +151,19 @@ export const Navbar: React.FC = () => {
         </nav>
 
         {/* Right Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           {user ? (
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                className="flex items-center gap-2 p-1.5 pl-3 rounded-full border border-surface-200 hover:border-surface-300 bg-surface-50 hover:bg-white transition-all text-sm font-medium text-ink-800"
+                className="flex items-center gap-2.5 p-2 pl-3.5 rounded-full border border-surface-200 hover:border-surface-300 bg-surface-50 hover:bg-white transition-all text-sm font-medium text-ink-800 shadow-2xs"
               >
-                <span className="max-w-[120px] truncate">{user.name}</span>
-                <span className="w-7 h-7 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-xs">
+                <span className="max-w-[140px] truncate font-semibold">{user.name}</span>
+                <span className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 font-bold flex items-center justify-center text-xs shadow-inner">
                   {user.name.charAt(0).toUpperCase()}
                 </span>
-                <ChevronDown className="w-3.5 h-3.5 text-ink-400 mr-1" />
+                <ChevronDown className="w-4 h-4 text-ink-400 mr-1" />
               </button>
 
               {/* User Dropdown */}
@@ -207,11 +230,11 @@ export const Navbar: React.FC = () => {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => openAuthModal('login')}
-                className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl border border-surface-300 hover:border-surface-400 bg-white hover:bg-surface-50 text-ink-800 text-xs font-semibold shadow-xs transition-all"
+                className="hidden sm:flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-surface-300 hover:border-surface-400 bg-white hover:bg-surface-50 text-ink-800 text-xs font-bold shadow-xs transition-all hover:shadow"
               >
                 <GoogleIcon />
                 <span>Google</span>
@@ -219,14 +242,14 @@ export const Navbar: React.FC = () => {
               <button
                 type="button"
                 onClick={() => openAuthModal('login')}
-                className="px-3.5 py-2 text-sm font-semibold text-ink-700 hover:text-ink-900 transition-colors"
+                className="px-4 py-2.5 text-sm font-semibold text-ink-700 hover:text-ink-900 transition-colors"
               >
                 Log in
               </button>
               <button
                 type="button"
                 onClick={() => openAuthModal('register')}
-                className="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm hover:shadow transition-all"
+                className="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-sm hover:shadow-md transition-all"
               >
                 Sign up
               </button>
