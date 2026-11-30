@@ -4,6 +4,8 @@ import helmet from 'helmet'
 import morgan from 'morgan'
 import cookieParser from 'cookie-parser'
 import rateLimit from 'express-rate-limit'
+import path from 'path'
+import fs from 'fs'
 import { config } from './config'
 import apiRoutes from './routes'
 import { errorHandler, notFoundHandler } from './middleware/error'
@@ -12,7 +14,8 @@ export const app = express()
 
 // Security headers
 app.use(helmet({
-  crossOriginResourcePolicy: { policy: 'cross-origin' }
+  crossOriginResourcePolicy: { policy: 'cross-origin' },
+  contentSecurityPolicy: false
 }))
 
 // CORS configuration
@@ -74,7 +77,19 @@ app.use(cookieParser(config.cookie.secret))
 // Mount primary API route tree
 app.use('/api', apiRoutes)
 
-// 404 Not Found handler
+// Serve production static web build if present
+const webDistPath = path.resolve(__dirname, '../../web/dist')
+if (fs.existsSync(webDistPath)) {
+  app.use(express.static(webDistPath))
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next()
+    }
+    res.sendFile(path.join(webDistPath, 'index.html'))
+  })
+}
+
+// 404 Not Found handler for remaining unhandled routes (e.g. invalid /api/*)
 app.use(notFoundHandler)
 
 // Centralized error handling
