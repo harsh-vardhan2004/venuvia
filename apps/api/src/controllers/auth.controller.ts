@@ -88,4 +88,25 @@ export class AuthController {
       next(error)
     }
   }
+
+  static async googleLogin(req: Request, res: Response, next: NextFunction) {
+    try {
+      const result = await AuthService.googleLogin(req.body)
+
+      res.cookie('token', result.token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 7 * 24 * 60 * 60 * 1000
+      })
+
+      return res.status(200).json({
+        success: true,
+        message: 'Signed in with Google successfully',
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
 }

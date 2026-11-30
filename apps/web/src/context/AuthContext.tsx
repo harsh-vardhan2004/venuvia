@@ -7,6 +7,7 @@ export interface AuthContextType {
   token: string | null
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
+  loginWithGoogle: (data: { email: string; name: string; avatarUrl?: string }) => Promise<void>
   register: (data: any) => Promise<void>
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -66,6 +67,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }
 
+  const loginWithGoogle = async (data: { email: string; name: string; avatarUrl?: string }) => {
+    const res = await authApi.loginWithGoogle(data)
+    if (res.data?.token) {
+      localStorage.setItem('venuvia_token', res.data.token)
+      setToken(res.data.token)
+      setUser(res.data.user)
+      setIsAuthModalOpen(false)
+    }
+  }
+
   const register = async (data: any) => {
     const res = await authApi.register(data)
     if (res.data.token) {
@@ -112,6 +123,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         token,
         isLoading,
         login,
+        loginWithGoogle,
         register,
         logout,
         refreshUser: fetchCurrentUser,

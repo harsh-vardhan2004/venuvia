@@ -206,6 +206,76 @@ export class AuthService {
     }
   }
 
+  static async googleLogin(input: { email: string; name: string; avatarUrl?: string; googleId?: string }) {
+    if (!input.email) {
+      throw new AppError('Email is required for Google Sign-In', 400, 'BAD_REQUEST')
+    }
+
+    const email = input.email.toLowerCase().trim()
+    let user = await prisma.user.findUnique({
+      where: { email },
+      include: {
+        ownedOrganizers: true
+      }
+    })
+
+    if (!user) {
+      const dummyPassword = await bcrypt.hash(`google_${Date.now()}_${Math.random()}`, 10)
+      user = await prisma.user.create({
+        data: {
+          email,
+          passwordHash: dummyPassword,
+          name: input.name || email.split('@')[0],
+          avatarUrl: input.avatarUrl || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=200&auto=format&fit=crop&q=80',
+          role: UserRole.ATTENDEE,
+          isEmailVerified: true
+        },
+        include: {
+          ownedOrganizers: true
+        }
+      })
+    } else if (user.isSuspended) {
+      throw new AppError('This account has been suspended. Please contact administration.', 403, 'ACCOUNT_SUSPENDED')
+    } else if (input.avatarUrl && !user.avatarUrl) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { avatarUrl: input.avatarUrl }
+      }).catch(() => {})
+    }
+
+    const token = this.generateToken(user.id, user.email, user.role as UserRole)
+
+    // Create session record for tracking
+    const expiresAt = new Date()
+    expiresAt.setDate(expiresAt.getDate() + 7)
+    await prisma.session.create({
+      data: {
+        userId: user.id,
+        token,
+        expiresAt
+      }
+    }).catch(() => {})
+
+    const organizerProfile = user.ownedOrganizers?.[0] || null
+
+    return {
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        phone: user.phone,
+        avatarUrl: user.avatarUrl,
+        organizerProfile: organizerProfile ? {
+          id: organizerProfile.id,
+          name: organizerProfile.name,
+          slug: organizerProfile.slug
+        } : null
+      },
+      token
+    }
+  }
+
   private static generateToken(id: string, email: string, role: UserRole): string {
     return jwt.sign(
       { id, email, role },

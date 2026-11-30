@@ -13,6 +13,7 @@ const router = Router()
 
 router.post('/register', validateBody(RegisterSchema), AuthController.register)
 router.post('/login', validateBody(LoginSchema), AuthController.login)
+router.post('/google', AuthController.googleLogin)
 router.post('/logout', AuthController.logout)
 router.get('/me', authenticate, AuthController.me)
 router.post('/forgot-password', validateBody(ForgotPasswordSchema), AuthController.forgotPassword)
