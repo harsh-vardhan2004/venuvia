@@ -4,6 +4,7 @@ import { Navbar } from '../components/Navbar'
 import { AuthModal } from '../components/AuthModal'
 import { ticketsApi, ordersApi, eventsApi } from '../lib/api'
 import { useAuth } from '../context/AuthContext'
+import { TicketPass3D } from '../components/TicketPass3D'
 import type { TicketSummary, OrderSummary, EventListItem } from '@venuvia/shared'
 import {
   Ticket,
@@ -17,7 +18,8 @@ import {
   QrCode,
   ShieldCheck,
   User,
-  ArrowRight
+  ArrowRight,
+  Sparkles
 } from 'lucide-react'
 
 export const AttendeeAccountPage: React.FC = () => {
@@ -194,85 +196,20 @@ export const AttendeeAccountPage: React.FC = () => {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {tickets.map((t) => (
-                  <div
-                    key={t.id}
-                    className="relative bg-white rounded-3xl border border-surface-200 overflow-hidden shadow-card p-6 flex flex-col justify-between"
-                  >
-                    <div>
-                      {/* Ticket Header & Status */}
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div>
-                          <span className="text-[10px] font-bold text-brand-600 tracking-wider uppercase font-mono">
-                            {t.ticketNumber}
-                          </span>
-                          <h3 className="font-bold text-lg text-ink-900 leading-tight mt-0.5">
-                            {t.eventTitle}
-                          </h3>
-                        </div>
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
-                            t.status === 'VALID'
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : t.status === 'CHECKED_IN'
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                              : 'bg-surface-200 text-ink-500'
-                          }`}
-                        >
-                          {t.status === 'CHECKED_IN' ? '✓ Checked in' : t.status}
-                        </span>
-                      </div>
-
-                      {/* Event Details */}
-                      <div className="space-y-1.5 text-xs text-ink-600 mb-5">
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-brand-500" />
-                          <span>
-                            {new Date(t.eventStartAt).toLocaleDateString('en-IN', {
-                              weekday: 'short',
-                              month: 'short',
-                              day: 'numeric'
-                            })}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-ink-400" />
-                          <span>{t.venueName || t.eventCity}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 font-semibold text-ink-800">
-                          <span className="text-brand-600">Pass Type:</span>
-                          <span>{t.ticketTypeName}</span>
-                          {t.seatLabel && (
-                            <span className="ml-2 px-2 py-0.5 rounded bg-surface-100 font-mono">
-                              Seat {t.seatLabel}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* QR Code and Attendee Name */}
-                    <div className="pt-4 border-t border-dashed border-surface-200 flex items-center justify-between">
-                      <div>
-                        <p className="text-[10px] font-bold text-ink-400 uppercase">TICKET HOLDER</p>
-                        <p className="text-sm font-bold text-ink-900">{t.attendeeName}</p>
-                        <p className="text-[11px] text-ink-500">{t.attendeeEmail}</p>
-                      </div>
-
-                      {t.qrCodeImage && (
-                        <div className="text-center">
-                          <img
-                            src={t.qrCodeImage}
-                            alt="Ticket QR Code"
-                            className="w-20 h-20 rounded-xl border border-surface-200 p-1 bg-white shadow-sm"
-                          />
-                          <span className="text-[9px] text-ink-400 font-mono block mt-1">SCAN AT ENTRY</span>
-                        </div>
-                      )}
-                    </div>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between text-xs text-ink-500 pb-1">
+                  <div className="flex items-center gap-1.5 font-medium text-brand-600">
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>Interactive 3D Passes</span>
                   </div>
-                ))}
+                  <span>Hover to tilt in 3D • Click <strong>Flip</strong> to view verified entry QR code</span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {tickets.map((t) => (
+                    <TicketPass3D key={t.id} ticket={t} />
+                  ))}
+                </div>
               </div>
             )}
           </div>

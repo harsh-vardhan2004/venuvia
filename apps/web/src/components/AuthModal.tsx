@@ -31,22 +31,32 @@ export const AuthModal: React.FC = () => {
 
     try {
       if (authModalMode === 'login') {
-        await login(email, password)
+        await login(email.trim(), password)
       } else {
         await register({
-          name,
-          email,
+          name: name.trim(),
+          email: email.trim(),
           password,
           role,
-          organizationName: role === UserRole.ORGANIZER ? organizationName : undefined
+          organizationName: role === UserRole.ORGANIZER ? organizationName.trim() : undefined
         })
       }
     } catch (err: any) {
-      const msg = err.response?.data?.error?.message || err.message || 'Authentication failed. Please check your credentials.'
-      setError(msg)
+      if (err.message === 'Network Error' || err.code === 'ERR_NETWORK') {
+        setError('Cannot connect to Venuvia backend at http://localhost:5001. Please ensure the API server is running.')
+      } else {
+        const msg = err.response?.data?.error?.message || err.response?.data?.message || err.message || 'Authentication failed. Please check your credentials.'
+        setError(msg)
+      }
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  const fillCredentials = (demoEmail: string, demoPass: string = 'Password@123') => {
+    setEmail(demoEmail)
+    setPassword(demoPass)
+    setError(null)
   }
 
   const handleDemo = async (demoRole: 'attendee' | 'organizer' | 'admin') => {
@@ -55,7 +65,11 @@ export const AuthModal: React.FC = () => {
     try {
       await loginAsDemo(demoRole)
     } catch (err: any) {
-      setError(err.message || 'Demo login failed')
+      if (err.message === 'Network Error' || err.code === 'ERR_NETWORK') {
+        setError('Cannot connect to Venuvia backend at http://localhost:5001. Please ensure the API server is running.')
+      } else {
+        setError(err.response?.data?.error?.message || err.message || 'Demo login failed')
+      }
     } finally {
       setIsSubmitting(false)
     }
@@ -109,6 +123,39 @@ export const AuthModal: React.FC = () => {
           {error && (
             <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
               {error}
+            </div>
+          )}
+
+          {/* Instant 1-Click Login Bar for Fast Evaluation */}
+          {authModalMode === 'login' && (
+            <div className="mb-5 p-3 rounded-xl bg-surface-50 border border-surface-200">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold text-ink-600 uppercase tracking-wider flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-brand-500" />
+                  Instant Sign-In (1 Click)
+                </span>
+                <span className="text-[10px] text-ink-400 font-mono">No typing required</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => handleDemo('attendee')}
+                  className="py-2 px-3 rounded-lg bg-white border border-surface-200 hover:border-brand-500 hover:text-brand-600 shadow-xs text-xs font-semibold text-ink-800 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  <User className="w-3.5 h-3.5 text-brand-500" />
+                  <span>Sign In as Attendee</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => handleDemo('admin')}
+                  className="py-2 px-3 rounded-lg bg-white border border-surface-200 hover:border-indigo-500 hover:text-indigo-600 shadow-xs text-xs font-semibold text-ink-800 transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+                  <span>Sign In as Admin</span>
+                </button>
+              </div>
             </div>
           )}
 
@@ -175,13 +222,35 @@ export const AuthModal: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-ink-700 mb-1">Email address</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-ink-700">Email address</label>
+                {authModalMode === 'login' && (
+                  <div className="flex items-center gap-1.5 text-[10px] text-brand-600">
+                    <span className="text-ink-400">Prefill:</span>
+                    <button
+                      type="button"
+                      onClick={() => fillCredentials('attendee@venuvia.in', 'Password@123')}
+                      className="hover:underline font-medium"
+                    >
+                      Attendee
+                    </button>
+                    <span className="text-surface-300">|</span>
+                    <button
+                      type="button"
+                      onClick={() => fillCredentials('admin@venuvia.in', 'Password@123')}
+                      className="hover:underline font-medium"
+                    >
+                      Admin
+                    </button>
+                  </div>
+                )}
+              </div>
               <div className="relative">
                 <Mail className="w-4 h-4 text-ink-400 absolute left-3 top-3" />
                 <input
                   type="email"
                   required
-                  placeholder="name@example.com"
+                  placeholder={authModalMode === 'login' ? 'attendee@venuvia.in or admin@venuvia.in' : 'name@example.com'}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-surface-300 text-sm focus:border-brand-500 focus:outline-none"
@@ -190,7 +259,12 @@ export const AuthModal: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-ink-700 mb-1">Password</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-semibold text-ink-700">Password</label>
+                {authModalMode === 'login' && (
+                  <span className="text-[10px] text-ink-500 font-mono">Demo: Password@123</span>
+                )}
+              </div>
               <div className="relative">
                 <Lock className="w-4 h-4 text-ink-400 absolute left-3 top-3" />
                 <input
@@ -213,7 +287,7 @@ export const AuthModal: React.FC = () => {
                 'Processing...'
               ) : (
                 <>
-                  <span>{authModalMode === 'login' ? 'Sign in' : 'Create Venuvia account'}</span>
+                  <span>{authModalMode === 'login' ? 'Sign in to Venuvia' : 'Create Venuvia account'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

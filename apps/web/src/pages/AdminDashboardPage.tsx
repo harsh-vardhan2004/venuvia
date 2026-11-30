@@ -14,8 +14,10 @@ import {
   Lock,
   Unlock,
   Sparkles,
-  FileText
+  FileText,
+  Bot
 } from 'lucide-react'
+import { AiDiscoveryPanel } from '../components/admin/AiDiscoveryPanel'
 
 export const AdminDashboardPage: React.FC = () => {
   const { user, openAuthModal } = useAuth()
@@ -24,7 +26,7 @@ export const AdminDashboardPage: React.FC = () => {
   const [users, setUsers] = useState<any[]>([])
   const [auditLogs, setAuditLogs] = useState<any[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState<'users' | 'logs'>('users')
+  const [activeTab, setActiveTab] = useState<'discovery' | 'users' | 'logs'>('discovery')
   const [userSearch, setUserSearch] = useState('')
 
   const loadAdminData = async () => {
@@ -164,6 +166,18 @@ export const AdminDashboardPage: React.FC = () => {
         <div className="flex border-b border-surface-200 mb-6 gap-6">
           <button
             type="button"
+            onClick={() => setActiveTab('discovery')}
+            className={`pb-3 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+              activeTab === 'discovery'
+                ? 'border-indigo-600 text-indigo-700'
+                : 'border-transparent text-ink-500 hover:text-ink-900'
+            }`}
+          >
+            <Bot className="w-4 h-4 text-brand-500" />
+            <span>AI Event Discovery</span>
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('users')}
             className={`pb-3 text-sm font-bold border-b-2 transition-all ${
               activeTab === 'users'
@@ -185,6 +199,11 @@ export const AdminDashboardPage: React.FC = () => {
             Audit Logs & Security Trail ({auditLogs.length})
           </button>
         </div>
+
+        {/* Tab: AI Event Discovery */}
+        {activeTab === 'discovery' && (
+          <AiDiscoveryPanel />
+        )}
 
         {/* Tab: Users */}
         {activeTab === 'users' && (

@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model OrganizerProfile {
+  id           String            @id @default(cuid())
+  ownerId      String
+  name         String
+  slug         String            @unique
+  description  String?
+  logoUrl      String?
+  bannerUrl    String?
+  website      String?
+  supportEmail String?
+  supportPhone String?
+  isVerified   Boolean           @default(false)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  members      OrganizerMember[]
+  payouts      PayoutRecord[]
+
+  @@index([ownerId])
+  @@index([slug])
+}
+
+model OrganizerMember {
+  id          String           @id @default(cuid())
+  organizerId String
+  userId      String
+  role        String           @default("STAFF")
+  createdAt   DateTime         @default(now())
+
+  organizer   OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@unique([organizerId, userId])
+  @@index([organizerId])
+  @@index([userId])
+}
+
+model PayoutRecord {
+  id          String           @id @default(cuid())
+  organizerId String
+  amount      Float
+  status      String           @default("PENDING")
+  referenceId String?
+  createdAt   DateTime         @default(now())
+
+  organizer   OrganizerProfile @relation(fields: [organizerId], references: [id], onDelete: Cascade)
+
+  @@index([organizerId])
+}

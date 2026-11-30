@@ -54,14 +54,14 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSaveToggle }) => 
   })
 
   return (
-    <article className="group relative flex flex-col bg-white rounded-2xl border border-surface-200 overflow-hidden shadow-card hover:shadow-card-hover transition-all duration-300 hover:-translate-y-1">
+    <article className="group relative flex flex-col bg-white rounded-2xl border border-surface-200 overflow-hidden shadow-card hover:shadow-card-hover hover:border-brand-200/90 transition-all duration-300 ease-out hover:-translate-y-1.5 active:scale-[0.99]">
       {/* Cover Image & Category Pill */}
       <Link to={`/events/${event.slug || event.id}`} className="relative block aspect-[16/10] overflow-hidden bg-surface-100">
         <img
           src={event.coverImage}
           alt={event.title}
           loading="lazy"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-700 ease-out will-change-transform"
           onError={(e) => {
             (e.target as HTMLImageElement).src =
               'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80'
@@ -69,7 +69,7 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSaveToggle }) => 
         />
 
         <div className="absolute top-3 left-3 flex gap-2">
-          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-ink-800 shadow-sm backdrop-blur-sm">
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/95 text-ink-800 shadow-sm backdrop-blur-sm group-hover:bg-white transition-colors">
             {event.category}
           </span>
           {event.isFree && (
@@ -84,13 +84,13 @@ export const EventCard: React.FC<EventCardProps> = ({ event, onSaveToggle }) => 
           type="button"
           onClick={handleFavoriteClick}
           aria-label={isSaved ? 'Remove from favorites' : 'Save event'}
-          className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+          className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 hover:scale-110 ${
             isSaved
-              ? 'bg-rose-50 text-rose-600 shadow-md scale-110'
+              ? 'bg-rose-50 text-rose-600 shadow-md'
               : 'bg-white/90 text-ink-600 hover:text-rose-500 hover:bg-white shadow-sm'
           }`}
         >
-          <Heart className={`w-4 h-4 ${isSaved ? 'fill-rose-500' : ''}`} />
+          <Heart className={`w-4 h-4 transition-transform ${isSaved ? 'fill-rose-500' : ''}`} />
         </button>
       </Link>
 

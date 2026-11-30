@@ -5,23 +5,35 @@
   "description": "Venuvia - Full-stack Eventbrite-style event marketplace with interactive 3D, ticketing, and organizer management",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "services/*"
   ],
   "scripts": {
     "dev": "npm run dev --workspaces",
     "dev:web": "npm run dev -w apps/web",
     "dev:api": "npm run dev -w apps/api",
+    "dev:gateway": "npm run dev -w services/api-gateway",
+    "dev:microservices": "npm run dev --workspaces --if-present",
     "build": "npm run build --workspaces",
     "build:shared": "npm run build -w packages/shared",
     "build:api": "npm run build -w apps/api",
     "build:web": "npm run build -w apps/web",
+    "build:services": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces",
     "test:api": "npm run test -w apps/api",
     "test:web": "npm run test -w apps/web",
+    "test:microservices": "vitest run --dir services",
+    "seed:microservices": "npx tsx scripts/seed-microservices.ts",
     "db:generate": "npm run db:generate -w apps/api",
     "db:migrate": "npm run db:migrate -w apps/api",
     "db:seed": "npm run db:seed -w apps/api",
     "db:reset": "npm run db:reset -w apps/api",
+    "docker:up": "docker compose up --build",
+    "docker:up:d": "docker compose up --build -d",
+    "docker:down": "docker compose down",
+    "docker:down:v": "docker compose down -v",
+    "docker:ps": "docker compose ps",
+    "docker:logs": "docker compose logs -f",
     "typecheck": "npm run typecheck --workspaces"
   },
   "keywords": [
@@ -36,5 +48,12 @@
     "typescript"
   ],
   "author": "Harsh Vardhan Singh",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "http-proxy-middleware": "^4.2.1",
+    "ioredis": "^6.0.0"
+  },
+  "devDependencies": {
+    "@types/ioredis": "^4.28.10"
+  }
 }

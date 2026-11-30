@@ -8,6 +8,8 @@ import { AuthModal } from '../components/AuthModal'
 import { eventsApi } from '../lib/api'
 import type { EventListItem } from '@venuvia/shared'
 import { Sparkles, ArrowRight, ShieldCheck, Zap, Ticket } from 'lucide-react'
+import { revealOnScroll, staggerCardsOnScroll } from '../lib/animations'
+import { IndiaHotspotMap } from '../components/IndiaHotspotMap'
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate()
@@ -40,6 +42,21 @@ export const HomePage: React.FC = () => {
   useEffect(() => {
     fetchEvents()
   }, [search, city, category, freeOnly])
+
+  // Scroll animations for dynamic event cards
+  useEffect(() => {
+    if (!isLoading && events.length > 0) {
+      staggerCardsOnScroll('#events-grid-container', 'article', { stagger: 0.05 })
+    }
+  }, [isLoading, events])
+
+  // Scroll animations for static sections
+  useEffect(() => {
+    revealOnScroll('#events-heading-row')
+    revealOnScroll('#cities-heading-row')
+    staggerCardsOnScroll('#cities-grid-container', '.city-card', { stagger: 0.07 })
+    revealOnScroll('#organizer-cta-card', { y: 25 })
+  }, [])
 
   const handleSearch = (newSearch: string, newCity: string) => {
     setSearch(newSearch)
@@ -78,7 +95,7 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Section Toolbar */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-surface-200">
+          <div id="events-heading-row" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 pb-4 border-b border-surface-200">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-600">
                 CURATED FOR YOU
@@ -116,30 +133,35 @@ export const HomePage: React.FC = () => {
           </div>
 
           {/* Real Events Grid */}
-          <EventGrid
-            events={events}
-            isLoading={isLoading}
-            onClearFilters={resetFilters}
-          />
+          <div id="events-grid-container">
+            <EventGrid
+              events={events}
+              isLoading={isLoading}
+              onClearFilters={resetFilters}
+            />
+          </div>
 
           {/* View All Button */}
           {events.length > 0 && (
             <div className="mt-10 text-center">
               <Link
                 to="/events"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-surface-50 border border-surface-300 text-ink-800 font-semibold text-sm shadow-sm transition-all hover:border-brand-500 hover:text-brand-600"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-surface-50 border border-surface-300 text-ink-800 font-semibold text-sm shadow-sm transition-all hover:border-brand-500 hover:text-brand-600 hover:shadow"
               >
-                <span>Explore all events in India</span>
+                <span>Browse All Events</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           )}
         </section>
 
+        {/* Interactive Animated India Event Hotspot Map */}
+        <IndiaHotspotMap />
+
         {/* Featured Indian Cities Explorer */}
         <section className="bg-white border-y border-surface-200 py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-8">
+            <div id="cities-heading-row" className="flex items-end justify-between mb-8">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-brand-600">
                   EXPAND YOUR HORIZONS
@@ -150,14 +172,14 @@ export const HomePage: React.FC = () => {
               </div>
               <Link
                 to="/events"
-                className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1"
+                className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1 hover:translate-x-0.5 transition-transform"
               >
                 <span>View all cities</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div id="cities-grid-container" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {[
                 { name: 'Mumbai', eventsCount: 'EDM & Nightlife', image: 'https://images.unsplash.com/photo-1570168007204-dfb528c6958f?w=600&auto=format&fit=crop&q=80' },
                 { name: 'Bengaluru', eventsCount: 'AI & Developer Summits', image: 'https://images.unsplash.com/photo-1596176530529-78163a4f7af2?w=600&auto=format&fit=crop&q=80' },
@@ -169,15 +191,15 @@ export const HomePage: React.FC = () => {
                 <div
                   key={c.name}
                   onClick={() => handleCityCardClick(c.name)}
-                  className="group relative h-48 rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all"
+                  className="city-card group relative h-48 rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-lg transition-all duration-300 hover:-translate-y-1"
                 >
                   <img
                     src={c.image}
                     alt={c.name}
-                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out will-change-transform"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-ink-900/90 via-ink-900/30 to-transparent p-4 flex flex-col justify-end text-white">
-                    <h4 className="font-bold text-base leading-tight">{c.name}</h4>
+                    <h4 className="font-bold text-base leading-tight group-hover:text-brand-300 transition-colors">{c.name}</h4>
                     <p className="text-[11px] text-white/80 mt-0.5">{c.eventsCount}</p>
                   </div>
                 </div>
@@ -188,7 +210,7 @@ export const HomePage: React.FC = () => {
 
         {/* Organizer Call To Action Banner */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="relative rounded-3xl bg-gradient-to-r from-ink-900 via-ink-800 to-ink-900 text-white p-8 sm:p-12 overflow-hidden shadow-2xl">
+          <div id="organizer-cta-card" className="relative rounded-3xl bg-gradient-to-r from-ink-900 via-ink-800 to-ink-900 text-white p-8 sm:p-12 overflow-hidden shadow-2xl">
             <div className="relative z-10 max-w-xl">
               <span className="px-3 py-1 rounded-full bg-brand-500/20 border border-brand-400/30 text-brand-400 text-xs font-bold tracking-wider uppercase inline-block mb-4">
                 HAVE SOMETHING TO SHARE?
@@ -203,14 +225,14 @@ export const HomePage: React.FC = () => {
               <div className="mt-6 flex flex-wrap items-center gap-3">
                 <Link
                   to="/organizer/events/new"
-                  className="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-lg transition-all flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-semibold text-sm shadow-lg transition-all hover:shadow-xl hover:-translate-y-0.5 flex items-center gap-2 group"
                 >
                   <span>Create an event now</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
                   to="/organizer"
-                  className="px-5 py-3 rounded-xl border border-white/20 hover:bg-white/10 text-white font-semibold text-sm transition-colors"
+                  className="px-5 py-3 rounded-xl border border-white/20 hover:bg-white/10 text-white font-semibold text-sm transition-colors hover:-translate-y-0.5"
                 >
                   Organizer Dashboard
                 </Link>

@@ -1,0 +1,90 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generated/client"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id             String   @id @default(cuid())
+  orderNumber    String   @unique
+  userId         String?
+  eventId        String
+  status         String   @default("PENDING") // PENDING, COMPLETED, CANCELLED, REFUNDED
+  subtotal       Float
+  discountAmount Float    @default(0)
+  platformFee    Float
+  taxes          Float
+  totalAmount    Float
+  attendeeName   String
+  attendeeEmail  String
+  attendeePhone  String?
+  promoCodeId    String?
+  idempotencyKey String?  @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  items   OrderItem[]
+  tickets Ticket[]
+
+  @@index([userId])
+  @@index([eventId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id             String @id @default(cuid())
+  orderId        String
+  ticketTypeId   String
+  ticketTypeName String
+  unitPrice      Float
+  quantity       Int
+  subtotal       Float
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Ticket {
+  id            String    @id @default(cuid())
+  ticketNumber  String    @unique
+  orderId       String
+  eventId       String
+  ticketTypeId  String
+  attendeeName  String
+  attendeeEmail String
+  status        String    @default("ACTIVE") // ACTIVE, CHECKED_IN, CANCELLED
+  qrCodeData    String
+  checkedInAt   DateTime?
+  createdAt     DateTime  @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([ticketNumber])
+  @@index([eventId])
+  @@index([status])
+}
+
+model PromoCode {
+  id            String    @id @default(cuid())
+  eventId       String
+  code          String
+  discountType  String    @default("PERCENTAGE") // PERCENTAGE, FIXED
+  discountValue Float
+  maxUses       Int       @default(100)
+  usedCount     Int       @default(0)
+  expiresAt     DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  @@unique([eventId, code])
+  @@index([eventId])
+  @@index([code])
+}

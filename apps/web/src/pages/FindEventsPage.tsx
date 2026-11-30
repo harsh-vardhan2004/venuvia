@@ -7,6 +7,7 @@ import { eventsApi } from '../lib/api'
 import { INDIAN_CITIES, EVENT_CATEGORIES, EventFormat } from '@venuvia/shared'
 import type { EventListItem } from '@venuvia/shared'
 import { Search, MapPin, Filter, X, Calendar, Sparkles, ArrowUpDown } from 'lucide-react'
+import { staggerCardsOnScroll } from '../lib/animations'
 
 export const FindEventsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -61,6 +62,12 @@ export const FindEventsPage: React.FC = () => {
   useEffect(() => {
     fetchFilteredEvents()
   }, [searchParams])
+
+  useEffect(() => {
+    if (!isLoading && events.length > 0) {
+      staggerCardsOnScroll('#find-events-grid-container', 'article', { stagger: 0.04 })
+    }
+  }, [isLoading, events])
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -230,11 +237,13 @@ export const FindEventsPage: React.FC = () => {
         </div>
 
         {/* Real Events Grid */}
-        <EventGrid
-          events={events}
-          isLoading={isLoading}
-          onClearFilters={resetAllFilters}
-        />
+        <div id="find-events-grid-container">
+          <EventGrid
+            events={events}
+            isLoading={isLoading}
+            onClearFilters={resetAllFilters}
+          />
+        </div>
       </main>
 
       <footer className="bg-white border-t border-surface-200 py-8 text-center text-xs text-ink-500">

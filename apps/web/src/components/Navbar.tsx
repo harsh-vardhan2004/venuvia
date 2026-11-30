@@ -73,28 +73,36 @@ export const Navbar: React.FC = () => {
         <nav className="hidden lg:flex items-center gap-7 text-sm font-semibold text-ink-700">
           <Link
             to="/events"
-            className={`hover:text-brand-600 transition-colors ${
-              location.pathname === '/events' ? 'text-brand-600 font-bold' : ''
+            className={`relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+              location.pathname === '/events'
+                ? 'text-brand-600 font-bold after:w-full'
+                : 'after:w-0 hover:after:w-full'
             }`}
           >
-            Find events
+            Explore
           </Link>
 
           <Link
             to="/organizer/events/new"
-            className="flex items-center gap-1.5 hover:text-brand-600 transition-colors"
+            className={`group flex items-center gap-1.5 relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+              location.pathname.startsWith('/organizer/events/new')
+                ? 'text-brand-600 font-bold after:w-full'
+                : 'after:w-0 hover:after:w-full'
+            }`}
           >
-            <PlusCircle className="w-4 h-4 text-brand-500" />
-            <span>Create events</span>
+            <PlusCircle className="w-4 h-4 text-brand-500 group-hover:rotate-90 transition-transform duration-300" />
+            <span>Host an Event</span>
           </Link>
 
           <Link
             to="/account"
-            className={`hover:text-brand-600 transition-colors ${
-              location.pathname === '/account' ? 'text-brand-600 font-bold' : ''
+            className={`relative py-1 transition-colors hover:text-brand-600 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-brand-500 after:transition-all after:duration-300 ${
+              location.pathname === '/account'
+                ? 'text-brand-600 font-bold after:w-full'
+                : 'after:w-0 hover:after:w-full'
             }`}
           >
-            Find my tickets
+            My Tickets
           </Link>
         </nav>
 
@@ -230,7 +238,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className="block px-3 py-2 text-sm font-semibold text-ink-800 rounded-lg hover:bg-surface-50"
           >
-            Find events
+            Explore Events
           </Link>
 
           <Link
@@ -238,7 +246,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className="block px-3 py-2 text-sm font-semibold text-brand-600 rounded-lg hover:bg-brand-50"
           >
-            Create an event
+            Host an Event
           </Link>
 
           <Link
@@ -246,7 +254,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(false)}
             className="block px-3 py-2 text-sm font-semibold text-ink-800 rounded-lg hover:bg-surface-50"
           >
-            My tickets & bookings
+            My Tickets
           </Link>
 
           {isOrganizer && (

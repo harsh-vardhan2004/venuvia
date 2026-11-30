@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Venuvia — Project Presentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0f1115;
+      color: #141416;
+      padding: 40px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+    .slide {
+      width: 1066px;
+      height: 600px;
+      background: #f8f9fa;
+      border-radius: 18px;
+      padding: 45px 50px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+    }
+    .header-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #FF5A1F;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .header-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #141416;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      flex: 1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e4e7ec;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #141416;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: #5A6072;
+      line-height: 1.45;
+    }
+    .card-list li {
+      position: relative;
+      padding-left: 14px;
+    }
+    .card-list li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #FF5A1F;
+      font-weight: bold;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #ecfdf5;
+      color: #047857;
+      margin-top: 8px;
+    }
+    .print-bar {
+      position: fixed;
+      top: 15px;
+      right: 20px;
+      z-index: 1000;
+      background: #FF5A1F;
+      color: white;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 10px 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(255,90,31,0.4);
+      border: none;
+    }
+    @media print {
+      body { padding: 0; background: white; }
+      .print-bar { display: none; }
+      .slide {
+        width: 100vw;
+        height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button class="print-bar" onclick="window.print()">🖨️ Save as PDF / Print Slides</button>
+
+  <!-- Slide 1: Cover -->
+  <div class="slide" style="justify-content: center; align-items: center; text-align: center;">
+    <div style="background: white; border: 2px solid #e4e7ec; border-radius: 20px; padding: 50px 60px; max-width: 850px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);">
+      <div style="display: inline-flex; align-items: center; gap: 8px; margin-bottom: 15px;">
+        <span style="background: #FF5A1F; color: white; font-weight: 900; font-size: 16px; padding: 4px 10px; border-radius: 8px;">v.</span>
+        <span style="font-size: 26px; font-weight: 900; color: #141416; letter-spacing: -0.5px;">VENUVIA</span>
+      </div>
+      <h1 style="font-size: 32px; font-weight: 900; color: #141416; margin-bottom: 12px; letter-spacing: -0.5px;">
+        Smart Event Discovery & Ticketing Platform
+      </h1>
+      <p style="font-size: 14px; color: #5A6072; line-height: 1.6; margin-bottom: 24px; max-width: 650px; margin-left: auto; margin-right: auto;">
+        A modern full-stack web application featuring 3D holographic ticket passes, stage view previews, automated web scraping, and machine learning event recommendations.
+      </p>
+      <div style="display: flex; justify-content: center; gap: 15px;">
+        <span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 11px; padding: 6px 12px;">Full-Stack Web Platform</span>
+        <span class="badge" style="background: #ecfdf5; color: #047857; font-size: 11px; padding: 6px 12px;">26/26 Tests Passing</span>
+        <span class="badge" style="background: #fef3c7; color: #b45309; font-size: 11px; padding: 6px 12px;">Kaggle ML Integration</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 2: Problem & Solution -->
+  <div class="slide">
+    <div class="header-tag">Problem & Solution</div>
+    <div class="header-title">The Real-World Problems We Solved</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">⚠️ The Real-World Problems</div>
+        <ul class="card-list">
+          <li><strong>Scattered Event Discovery:</strong> Gigs, tech summits, and cultural shows across Indian cities are spread across different apps with no unified platform.</li>
+          <li><strong>Blind Ticket Buying:</strong> Buyers cannot see what the stage looks like from Row A vs Balcony before paying hundreds of rupees.</li>
+          <li><strong>Ticket Fraud & Scalping:</strong> Ordinary paper or static QR tickets get screenshotted and shared multiple times to enter fraudulently.</li>
+          <li><strong>Generic Suggestions:</strong> Most existing portals push paid sponsored ads instead of genuine recommendations tailored to user taste.</li>
+          <li><strong>High Host Burden:</strong> Event organizers struggle with manual check-in tracking and delayed sales stats.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">✨ How Venuvia Solves This</div>
+        <ul class="card-list">
+          <li><strong>Unified City Hub:</strong> One clean place to explore live music, tech conferences, comedy, and food walks across Indian hubs (Mumbai, Delhi, Bengaluru, etc.).</li>
+          <li><strong>Virtual View from This Seat:</strong> Interactive 3D stage POV preview directly inside the seat map showing sightline and distance in meters.</li>
+          <li><strong>3D Holographic VIP Tickets:</strong> Physical-card feel with specular sheen that flips in 3D to reveal an encrypted, animated QR code.</li>
+          <li><strong>Smart Gate Check-In:</strong> Real-time scanner agent that immediately detects and blocks duplicate entries.</li>
+          <li><strong>Kaggle-Powered ML Recommender:</strong> Suggests events based on user demographics and crowd attendance patterns.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Tech Stack in Plain English -->
+  <div class="slide">
+    <div class="header-tag">Technologies Used</div>
+    <div class="header-title">What We Used to Build Venuvia (In Plain English)</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">💻 Frontend (What You See)</div>
+        <ul class="card-list">
+          <li><strong>React.js:</strong> Fast, modern user interface without slow page reloads.</li>
+          <li><strong>Vite:</strong> Ultra-fast build tool that loads pages in milliseconds.</li>
+          <li><strong>Tailwind CSS:</strong> Clean, crisp styling and responsive mobile layout.</li>
+          <li><strong>Lucide Icons:</strong> Consistent iconography for tickets, venues, and filters.</li>
+          <li><strong>CSS 3D Transforms:</strong> Powers the realistic ticket coin-flip and card tilt.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">⚙️ Backend (The Brain)</div>
+        <ul class="card-list">
+          <li><strong>Node.js & Express:</strong> Handles logins, bookings, and ticket checkout smoothly.</li>
+          <li><strong>SQLite & Prisma ORM:</strong> Relational database keeping users, tickets, and venues safe.</li>
+          <li><strong>JWT & Secure Cookies:</strong> Token-based login for Attendees, Organizers, and Admins.</li>
+          <li><strong>Rate Limiting & Helmet:</strong> Protects against spam and secures network traffic.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🤖 AI & Machine Learning</div>
+        <ul class="card-list">
+          <li><strong>Python & Scikit-Learn:</strong> Powers the event recommendation and demand algorithms.</li>
+          <li><strong>Pandas & NumPy:</strong> High-speed processing of large Kaggle dataset files.</li>
+          <li><strong>Playwright & Cheerio:</strong> Web scraper finding live events automatically.</li>
+          <li><strong>Gemini AI:</strong> Cleans and extracts dates, venues, and descriptions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Standout Features -->
+  <div class="slide">
+    <div class="header-tag">Visual "Wow Factor"</div>
+    <div class="header-title">Interactive Standout Features</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">🎟️ 3D VIP Ticket Pass</div>
+        <ul class="card-list">
+          <li><strong>Physical 3D Card:</strong> Tickets aren't flat rectangles — they render as a metallic holographic card.</li>
+          <li><strong>Specular Glare:</strong> Tilts with mouse movement for realistic foil reflection.</li>
+          <li><strong>180° Coin-Flip:</strong> Click "Flip Ticket" to watch it rotate in 3D and reveal the animated QR code.</li>
+          <li><strong>Attendee Access:</strong> Available immediately under "My Tickets".</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🏟️ Virtual Seat View</div>
+        <ul class="card-list">
+          <li><strong>Seat Map Picker:</strong> Pick exact rows and seats in venues like NCPA or NMACC.</li>
+          <li><strong>Stage POV Preview:</strong> Modal shows the exact 3D visual perspective from that specific seat.</li>
+          <li><strong>Sightline Rating:</strong> Computes stage distance (e.g. 18.5m) and sightline (e.g. A+ Unobstructed).</li>
+          <li><strong>Stage Lighting:</strong> Simulates dynamic lighting.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🗺️ India Hotspot Map</div>
+        <ul class="card-list">
+          <li><strong>Vector Map of India:</strong> Positioned directly on the homepage.</li>
+          <li><strong>Pulsing Radar Rings:</strong> Mumbai, Delhi, Bengaluru, Jaipur, Jhansi, Pune, and Goa glow with live radar rings.</li>
+          <li><strong>Glassmorphic Cards:</strong> Hovering shows live event counts and trending genres.</li>
+          <li><strong>1-Click Discovery:</strong> Clicking Mumbai opens all 8 curated Mumbai events.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Architecture -->
+  <div class="slide">
+    <div class="header-tag">Architecture & Design</div>
+    <div class="header-title">System Architecture: Monolith + Microservices Ready</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🏢 Monolith Core (Fast & Unified)</div>
+        <ul class="card-list">
+          <li><strong>Single Clean Server (apps/api):</strong> Express API handling auth, events, orders, tickets, and check-in.</li>
+          <li><strong>Fast Single-Page App (apps/web):</strong> Vite React app communicating through typed REST endpoints.</li>
+          <li><strong>Shared Contracts (packages/shared):</strong> Single source of truth for TypeScript interfaces across all apps.</li>
+          <li><strong>Concurrency Protection:</strong> Transaction-safe inventory locks preventing double-booking of seats.</li>
+          <li><strong>Automated Test Suite:</strong> 26 automated tests verifying all 20 end-to-end user journeys.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🐳 Microservices Ready (Dockerized)</div>
+        <ul class="card-list">
+          <li><strong>API Gateway:</strong> Central routing entry point with rate-limiting.</li>
+          <li><strong>Auth Service:</strong> Independent authentication and token issuer.</li>
+          <li><strong>Event Service:</strong> Manages venue models, dates, and categories.</li>
+          <li><strong>Booking Service:</strong> Handles seat allocations and transactions.</li>
+          <li><strong>Organizer Service:</strong> Check-in agent validation & analytics.</li>
+          <li><strong>Docker Compose:</strong> Ready for distributed deployment on any cloud.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Kaggle Datasets -->
+  <div class="slide">
+    <div class="header-tag">Data & Machine Learning</div>
+    <div class="header-title">Kaggle Event Recommendation Datasets Integrated</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📁 The 4 Official Datasets (data/venuvia/)</div>
+        <ul class="card-list">
+          <li><strong>train.csv (15,398 rows):</strong> Real user responses (who was invited, timestamp, and interested: 1 vs 0).</li>
+          <li><strong>users.csv (38,209 rows):</strong> Full attendee demographics (birth year, gender, locale, timezone, and location).</li>
+          <li><strong>event_attendees.csv (24,144 events):</strong> Crowd RSVP lists showing who answered "Yes", "Maybe", "Invited", or "No".</li>
+          <li><strong>events.csv (1.12 GB · 3.1M events):</strong> Geographic metadata + 101 content topic word features (c_1 to c_100).</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">💡 Why This Elevates Venuvia</div>
+        <ul class="card-list">
+          <li><strong>Real-World Scale:</strong> Millions of actual behavioral interaction rows rather than synthetic toy data.</li>
+          <li><strong>Multi-Signal Recommendations:</strong> Combines attendee demographics + crowd peer influence + event topic similarity.</li>
+          <li><strong>Separate Data Lake:</strong> Kept safely inside data/venuvia/ so the live app database remains clean and lightning-fast.</li>
+          <li><strong>Live Seeded Indian Catalog:</strong> 27 verified Indian events (8 in Mumbai, 6 in Delhi, Jaipur, Bengaluru, Pune, Goa).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: ML Recommendation Engine -->
+  <div class="slide">
+    <div class="header-tag">Machine Learning Logic</div>
+    <div class="header-title">How the Event Recommendation Engine Works</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-title">1. Crowd Popularity</div>
+        <ul class="card-list">
+          <li><strong>Cold-Start Solution:</strong> For first-time visitors with no history, we inspect event_attendees.csv.</li>
+          <li><strong>RSVP Scoring:</strong> Confirmed "Yes" + 0.5 * "Maybe" RSVPs.</li>
+          <li><strong>Trending Buzz:</strong> Surfaces concerts and tech summits that crowds are actively rushing to attend.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">2. Topic Similarity</div>
+        <ul class="card-list">
+          <li><strong>Content Matching:</strong> Uses the 100 topic vectors (c_1 to c_100) from events.csv.</li>
+          <li><strong>Taste Vector:</strong> If you love indie rock or AI hackathons, we create your taste profile.</li>
+          <li><strong>Cosine Similarity:</strong> Matches new events whose topics are mathematically closest to your tastes.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">3. Supervised Ranker</div>
+        <ul class="card-list">
+          <li><strong>Trained on train.csv:</strong> Scikit-Learn classification predicting how likely you are to RSVP "Interested".</li>
+          <li><strong>Features Used:</strong> User age, gender, city distance, days to event, and topic match score.</li>
+          <li><strong>Personalized Badge:</strong> Shows a "94% Match" badge next to events you will truly enjoy.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Status & Verification -->
+  <div class="slide">
+    <div class="header-tag">Verification & Completion</div>
+    <div class="header-title">Project Completion & Verification Summary</div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">🧪 Quality & Testing Metrics</div>
+        <ul class="card-list">
+          <li><strong>26 / 26 Automated Tests Passing (100% pass rate).</strong></li>
+          <li><strong>All 20 User Journeys Verified:</strong> From browsing without login, searching cities, booking free/paid tickets, applying promos, to cancellations.</li>
+          <li><strong>Duplicate Check-In Protection:</strong> Scanned tickets are immediately validated and rejected on second scan.</li>
+          <li><strong>Concurrency Safe:</strong> Tested simultaneous bookings to guarantee inventory never oversells.</li>
+          <li><strong>Zero TypeScript Errors:</strong> Strict compilation pass across web, api, and shared libraries.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title">🚀 Ready for Submission & Demo</div>
+        <ul class="card-list">
+          <li><strong>1-Click Instant Sign-In:</strong> One-click test profiles for Attendee (Aarav), Admin, and Organizer (Sunburn).</li>
+          <li><strong>27 Published Events:</strong> Seeded across 7 Indian cities with rich venues (Jio World Garden, NCPA, NMACC, Bandra Fort).</li>
+          <li><strong>3D Interactive Features:</strong> Working 3D VIP pass flip, virtual seat map POV, and India radar map.</li>
+          <li><strong>Complete Documentation:</strong> Full Academic Demo Guide, Microservices architecture spec, and comprehensive project report.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

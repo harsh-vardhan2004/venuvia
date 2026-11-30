@@ -1,23 +1,247 @@
-version: '3.8'
-
 services:
+  # ============================================================================
+  # INFRASTRUCTURE SERVICES
+  # ============================================================================
   postgres:
     image: postgres:16-alpine
     container_name: venuvia-postgres
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgrespassword
-      POSTGRES_DB: venuvia
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgrespassword}
+      POSTGRES_DB: ${POSTGRES_DB:-venuvia}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sh:/docker-entrypoint-initdb.d/init-databases.sh
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - venuvia-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: venuvia-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - venuvia-net
+
+  # ============================================================================
+  # DOMAIN MICROSERVICES
+  # ============================================================================
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: venuvia-auth-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5002
+      AUTH_PORT: 5002
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_auth
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-venuvia_development_jwt_secret_key_super_secure_32_chars_long}
+      USER_SERVICE_URL: http://user-service:5003
+      NOTIFICATION_SERVICE_URL: http://notification-service:5007
+    ports:
+      - "5002:5002"
+    command: sh -c "npx prisma db push --schema services/auth-service/prisma/schema.prisma --skip-generate && node services/auth-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - venuvia-net
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    container_name: venuvia-user-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5003
+      USER_PORT: 5003
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_user
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "5003:5003"
+    command: sh -c "npx prisma db push --schema services/user-service/prisma/schema.prisma --skip-generate && node services/user-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - venuvia-net
+
+  event-service:
+    build:
+      context: .
+      dockerfile: services/event-service/Dockerfile
+    container_name: venuvia-event-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5004
+      EVENT_PORT: 5004
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_event
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "5004:5004"
+    command: sh -c "npx prisma db push --schema services/event-service/prisma/schema.prisma --skip-generate && node services/event-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - venuvia-net
+
+  booking-service:
+    build:
+      context: .
+      dockerfile: services/booking-service/Dockerfile
+    container_name: venuvia-booking-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5005
+      BOOKING_PORT: 5005
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_booking
+      REDIS_URL: redis://redis:6379
+      EVENT_SERVICE_URL: http://event-service:5004
+    ports:
+      - "5005:5005"
+    command: sh -c "npx prisma db push --schema services/booking-service/prisma/schema.prisma --skip-generate && node services/booking-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-service:
+        condition: service_started
+    networks:
+      - venuvia-net
+
+  organizer-service:
+    build:
+      context: .
+      dockerfile: services/organizer-service/Dockerfile
+    container_name: venuvia-organizer-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5006
+      ORGANIZER_PORT: 5006
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_organizer
+      REDIS_URL: redis://redis:6379
+      EVENT_SERVICE_URL: http://event-service:5004
+      BOOKING_SERVICE_URL: http://booking-service:5005
+    ports:
+      - "5006:5006"
+    command: sh -c "npx prisma db push --schema services/organizer-service/prisma/schema.prisma --skip-generate && node services/organizer-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      event-service:
+        condition: service_started
+      booking-service:
+        condition: service_started
+    networks:
+      - venuvia-net
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: venuvia-notification-service
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5007
+      NOTIFICATION_PORT: 5007
+      DATABASE_URL: postgresql://postgres:postgrespassword@postgres:5432/venuvia_notification
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "5007:5007"
+    command: sh -c "npx prisma db push --schema services/notification-service/prisma/schema.prisma --skip-generate && node services/notification-service/dist/index.js"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - venuvia-net
+
+  # ============================================================================
+  # API GATEWAY & FRONTEND
+  # ============================================================================
+  api-gateway:
+    build:
+      context: .
+      dockerfile: services/api-gateway/Dockerfile
+    container_name: venuvia-api-gateway
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      GATEWAY_PORT: 5001
+      CLIENT_URL: http://localhost:5173
+      JWT_SECRET: ${JWT_SECRET:-venuvia_development_jwt_secret_key_super_secure_32_chars_long}
+      AUTH_SERVICE_URL: http://auth-service:5002
+      USER_SERVICE_URL: http://user-service:5003
+      EVENT_SERVICE_URL: http://event-service:5004
+      BOOKING_SERVICE_URL: http://booking-service:5005
+      ORGANIZER_SERVICE_URL: http://organizer-service:5006
+      NOTIFICATION_SERVICE_URL: http://notification-service:5007
+    ports:
+      - "5001:5001"
+    depends_on:
+      - auth-service
+      - user-service
+      - event-service
+      - booking-service
+      - organizer-service
+      - notification-service
+    networks:
+      - venuvia-net
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: venuvia-web
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api-gateway
+    networks:
+      - venuvia-net
+
+networks:
+  venuvia-net:
+    driver: bridge
 
 volumes:
   postgres_data:
+  redis_data:

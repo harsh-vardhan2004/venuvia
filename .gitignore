@@ -15,6 +15,13 @@ prisma/*.db-journal
 *.sqlite
 *.sqlite3
 
+# Datasets and Large Data Files (>100MB exceeds GitHub limits)
+data/
+venuvia/data/
+*.csv
+*.csv.gz
+*.tar.gz
+
 # Environment
 .env
 .env.local

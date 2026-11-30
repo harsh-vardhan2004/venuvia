@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UserProfile {
+  id          String       @id
+  email       String       @unique
+  name        String
+  phone       String?
+  avatarUrl   String?
+  bio         String?
+  preferences String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  savedEvents SavedEvent[]
+
+  @@index([email])
+}
+
+model SavedEvent {
+  id        String      @id @default(cuid())
+  userId    String
+  eventId   String
+  createdAt DateTime    @default(now())
+
+  user      UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventId])
+  @@index([userId])
+  @@index([eventId])
+}

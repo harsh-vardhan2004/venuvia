@@ -43,9 +43,21 @@ describe('Venuvia Core User Journeys (Rule 14 Verification)', () => {
       where: { city: 'Jhansi' },
       include: { ticketTypes: true }
     })
-    testEvent = event
-    freeTicketType = event?.ticketTypes.find(t => t.price === 0)
-    paidTicketType = event?.ticketTypes.find(t => t.price > 0)
+    if (event) {
+      await prisma.event.update({
+        where: { id: event.id },
+        data: {
+          startAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          endAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000)
+        }
+      })
+    }
+    testEvent = await prisma.event.findUnique({
+      where: { id: event!.id },
+      include: { ticketTypes: true }
+    })
+    freeTicketType = testEvent?.ticketTypes.find((t: any) => t.price === 0)
+    paidTicketType = testEvent?.ticketTypes.find((t: any) => t.price > 0)
   })
 
   // Journey 1: A visitor discovers events without logging in

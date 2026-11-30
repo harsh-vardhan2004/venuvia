@@ -11,7 +11,12 @@ import type {
   TicketSummary,
   OrganizerStats,
   RegisterInput,
-  LoginInput
+  LoginInput,
+  DiscoveredEventItem,
+  DiscoveryJobStatus,
+  DiscoverySourceInfo,
+  StartDiscoveryInput,
+  UpdateDiscoveredEventInput
 } from '@venuvia/shared'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api'
@@ -200,3 +205,40 @@ export const adminApi = {
     return res.data.data
   }
 }
+
+// AI Event Discovery API
+export const aiDiscoveryApi = {
+  async start(data?: StartDiscoveryInput) {
+    const res = await api.post('/admin/ai-discovery/start', data)
+    return res.data
+  },
+  async getStatus(): Promise<DiscoveryJobStatus> {
+    const res = await api.get('/admin/ai-discovery/status')
+    return res.data.data
+  },
+  async getSources(): Promise<DiscoverySourceInfo[]> {
+    const res = await api.get('/admin/ai-discovery/sources')
+    return res.data.data
+  },
+  async listEvents(params?: { status?: string; city?: string; q?: string; page?: number; limit?: number }) {
+    const res = await api.get('/admin/ai-discovery/events', { params })
+    return res.data.data
+  },
+  async getEventById(id: string): Promise<DiscoveredEventItem> {
+    const res = await api.get(`/admin/ai-discovery/events/${id}`)
+    return res.data.data
+  },
+  async updateEvent(id: string, data: UpdateDiscoveredEventInput) {
+    const res = await api.patch(`/admin/ai-discovery/events/${id}`, data)
+    return res.data.data
+  },
+  async approveEvent(id: string, reviewNotes?: string) {
+    const res = await api.post(`/admin/ai-discovery/events/${id}/approve`, { reviewNotes })
+    return res.data.data
+  },
+  async rejectEvent(id: string, reason?: string) {
+    const res = await api.post(`/admin/ai-discovery/events/${id}/reject`, { reason })
+    return res.data.data
+  }
+}
+

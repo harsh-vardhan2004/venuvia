@@ -17,7 +17,30 @@ app.use(helmet({
 
 // CORS configuration
 app.use(cors({
-  origin: [config.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: (origin, callback) => {
+    // Allow server-to-server or curl requests with no origin
+    if (!origin) return callback(null, true)
+    
+    // Allow configured client URL
+    if (origin === config.clientUrl) return callback(null, true)
+    
+    // Allow any localhost / 127.0.0.1 port (e.g. 5173, 5174, 5175, 3000)
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+      return callback(null, true)
+    }
+
+    // Allow local LAN network addresses (e.g. 192.168.x.x, 172.x.x.x, 10.x.x.x)
+    if (/^https?:\/\/(192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$/.test(origin)) {
+      return callback(null, true)
+    }
+
+    // Fallback: in non-production, be permissive for local testing
+    if (process.env.NODE_ENV !== 'production') {
+      return callback(null, true)
+    }
+
+    return callback(new Error(`Origin ${origin} not allowed by CORS`))
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
