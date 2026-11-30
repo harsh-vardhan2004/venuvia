@@ -80,11 +80,18 @@ app.use('/api', apiRoutes)
 // Serve production static web build if present
 const webDistPath = path.resolve(__dirname, '../../web/dist')
 if (fs.existsSync(webDistPath)) {
-  app.use(express.static(webDistPath))
+  app.use(express.static(webDistPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
+      }
+    }
+  }))
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) {
       return next()
     }
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
     res.sendFile(path.join(webDistPath, 'index.html'))
   })
 }
